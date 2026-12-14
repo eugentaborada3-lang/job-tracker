@@ -38,6 +38,21 @@ describe('App', () => {
     expect(screen.getByText('Coral Systems')).toBeInTheDocument();
   });
 
+  it('shows follow-up reminders and saves a follow-up date', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByText('Follow-up overdue by 1 day')).toBeInTheDocument(); // demo data
+    expect(screen.getByText('1 follow-up due')).toBeInTheDocument();
+    expect(screen.getByText('Follow up in 5 days')).toBeInTheDocument(); // Coral Systems
+
+    await user.click(screen.getByRole('button', { name: 'Edit Coral Systems' }));
+    const dialog = screen.getByRole('dialog');
+    const field = within(dialog).getByLabelText('Follow-up date');
+    await user.clear(field);
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    expect(screen.queryByText(/Follow up in 5 days/)).not.toBeInTheDocument();
+  });
+
   it('filters by search text', async () => {
     const user = userEvent.setup();
     render(<App />);

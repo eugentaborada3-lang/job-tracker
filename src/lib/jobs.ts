@@ -42,6 +42,7 @@ function clean(input: JobInput): JobInput {
     url: opt(input.url),
     notes: opt(input.notes),
     appliedDate: opt(input.appliedDate),
+    followUpDate: opt(input.followUpDate),
   };
 }
 
@@ -53,6 +54,9 @@ export function validateJob(input: JobInput): FormErrors {
   const errors: FormErrors = {};
   if (!input.company.trim()) errors.company = 'Company is required';
   if (!input.role.trim()) errors.role = 'Role is required';
+  if (input.followUpDate && input.appliedDate && input.followUpDate < input.appliedDate) {
+    errors.followUpDate = 'Follow-up should be on or after the applied date';
+  }
   if (input.url?.trim()) {
     try {
       const u = new URL(input.url.trim());
@@ -133,10 +137,46 @@ export function parseImport(text: string): Job[] {
       url: j.url,
       notes: j.notes,
       appliedDate: j.appliedDate,
+      followUpDate: j.followUpDate,
       createdAt: j.createdAt ?? now,
       updatedAt: j.updatedAt ?? now,
     };
   });
+}
+
+/** Local yyyy-mm-dd for a date (toISOString would use UTC and can be off by a day) */
+export function toLocalISODate(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// ---------- Follow-ups ----------
+
+export type FollowUpTone = 'overdue' | 'today' | 'soon' | 'later';
+
+/** Only active applications need a follow-up */
+export function needsFollowUp(job: Job): boolean {
+  return !!job.followUpDate && (job.status === 'applied' || job.status === 'interview' || job.status === 'wishlist');
+}
+
+/** Whole days from today until a yyyy-mm-dd date (negative = in the past) */
+export function daysUntil(isoDate: string, today = new Date()): number {
+  const d = new Date(isoDate + 'T00:00:00');
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((d.getTime() - t.getTime()) / 86_400_000);
+}
+
+export function followUpInfo(isoDate: string, today = new Date()): { label: string; tone: FollowUpTone } {
+  const n = daysUntil(isoDate, today);
+  if (n < 0) return { label: `Follow-up overdue by ${-n} day${n === -1 ? '' : 's'}`, tone: 'overdue' };
+  if (n === 0) return { label: 'Follow up today', tone: 'today' };
+  if (n === 1) return { label: 'Follow up tomorrow', tone: 'soon' };
+  return { label: `Follow up in ${n} days`, tone: n <= 3 ? 'soon' : 'later' };
+}
+
+/** Active jobs whose follow-up date is today or earlier */
+export function countFollowUpsDue(jobs: Job[], today = new Date()): number {
+  return jobs.filter((j) => needsFollowUp(j) && daysUntil(j.followUpDate!, today) <= 0).length;
 }
 
 /** "3 days ago"-style relative label for a yyyy-mm-dd date */

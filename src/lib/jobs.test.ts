@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { computeStats, daysAgo, filterJobs, jobsReducer, parseImport, validateJob } from './jobs';
+import {
+  computeStats,
+  countFollowUpsDue,
+  daysAgo,
+  filterJobs,
+  followUpInfo,
+  jobsReducer,
+  parseImport,
+  toLocalISODate,
+  validateJob,
+} from './jobs';
 import type { Job, JobInput } from '../types';
 
 const NOW = '2026-12-14T10:00:00.000Z';
@@ -130,6 +140,47 @@ describe('parseImport', () => {
   it('rejects files that are not a list of jobs', () => {
     expect(() => parseImport('{}')).toThrow('list of jobs');
     expect(() => parseImport('[{"company":"Acme"}]')).toThrow('Job #1');
+  });
+});
+
+describe('follow-ups', () => {
+  const today = new Date(2026, 11, 14);
+
+  it('labels follow-up dates relative to today', () => {
+    expect(followUpInfo('2026-12-11', today)).toEqual({ label: 'Follow-up overdue by 3 days', tone: 'overdue' });
+    expect(followUpInfo('2026-12-13', today)).toEqual({ label: 'Follow-up overdue by 1 day', tone: 'overdue' });
+    expect(followUpInfo('2026-12-14', today)).toEqual({ label: 'Follow up today', tone: 'today' });
+    expect(followUpInfo('2026-12-15', today)).toEqual({ label: 'Follow up tomorrow', tone: 'soon' });
+    expect(followUpInfo('2026-12-17', today)).toEqual({ label: 'Follow up in 3 days', tone: 'soon' });
+    expect(followUpInfo('2026-12-24', today)).toEqual({ label: 'Follow up in 10 days', tone: 'later' });
+  });
+
+  it('counts follow-ups due for active jobs only', () => {
+    const jobs = [
+      job({ status: 'applied', followUpDate: '2026-12-10' }), // overdue
+      job({ status: 'interview', followUpDate: '2026-12-14' }), // today
+      job({ status: 'applied', followUpDate: '2026-12-20' }), // future
+      job({ status: 'rejected', followUpDate: '2026-12-01' }), // closed, ignored
+      job({ status: 'offer', followUpDate: '2026-12-01' }), // closed, ignored
+      job({ status: 'applied' }), // no date
+    ];
+    expect(countFollowUpsDue(jobs, today)).toBe(2);
+  });
+
+  it('rejects a follow-up before the applied date', () => {
+    expect(validateJob(input({ appliedDate: '2026-12-10', followUpDate: '2026-12-09' })).followUpDate).toBeDefined();
+    expect(validateJob(input({ appliedDate: '2026-12-10', followUpDate: '2026-12-10' }))).toEqual({});
+  });
+
+  it('keeps the follow-up date through add and import', () => {
+    const [added] = jobsReducer([], { type: 'add', id: 'x', now: NOW, input: input({ followUpDate: '2026-12-20' }) });
+    expect(added.followUpDate).toBe('2026-12-20');
+    const [imported] = parseImport(JSON.stringify([{ company: 'A', role: 'B', followUpDate: '2026-12-20' }]));
+    expect(imported.followUpDate).toBe('2026-12-20');
+  });
+
+  it('formats local dates without UTC shift', () => {
+    expect(toLocalISODate(new Date(2026, 0, 5, 1, 30))).toBe('2026-01-05');
   });
 });
 

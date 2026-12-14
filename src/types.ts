@@ -16,6 +16,8 @@ export interface Job {
   notes?: string;
   /** ISO date (yyyy-mm-dd) the application was sent */
   appliedDate?: string;
+  /** ISO date (yyyy-mm-dd) to follow up with the company */
+  followUpDate?: string;
   createdAt: string;
   updatedAt: string;
 }

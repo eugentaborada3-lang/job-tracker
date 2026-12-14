@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { STATUSES, STATUS_META, WORK_TYPES, type Job, type JobInput } from '../types';
-import { validateJob, type FormErrors } from '../lib/jobs';
+import { toLocalISODate, validateJob, type FormErrors } from '../lib/jobs';
 
 interface JobFormModalProps {
   open: boolean;
@@ -20,13 +20,14 @@ const EMPTY: JobInput = {
   salary: '',
   url: '',
   notes: '',
-  appliedDate: new Date().toISOString().slice(0, 10),
+  appliedDate: '',
+  followUpDate: '',
 };
 
 function toInput(job: Job | null): JobInput {
-  if (!job) return { ...EMPTY, appliedDate: new Date().toISOString().slice(0, 10) };
+  if (!job) return { ...EMPTY, appliedDate: toLocalISODate() };
   const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = job;
-  return { ...EMPTY, ...rest, salary: rest.salary ?? '', url: rest.url ?? '', notes: rest.notes ?? '', appliedDate: rest.appliedDate ?? '' };
+  return { ...EMPTY, ...rest, salary: rest.salary ?? '', url: rest.url ?? '', notes: rest.notes ?? '', appliedDate: rest.appliedDate ?? '', followUpDate: rest.followUpDate ?? '' };
 }
 
 export function JobFormModal({ open, job, onClose, onSave }: JobFormModalProps) {
@@ -111,12 +112,17 @@ export function JobFormModal({ open, job, onClose, onSave }: JobFormModalProps) 
           <Field label="Date applied">
             <input type="date" name="appliedDate" value={values.appliedDate ?? ''} onChange={(e) => set('appliedDate', e.target.value)} />
           </Field>
+          <Field label="Follow-up date" error={errors.followUpDate}>
+            <input type="date" name="followUpDate" value={values.followUpDate ?? ''} onChange={(e) => set('followUpDate', e.target.value)} />
+          </Field>
           <Field label="Salary">
             <input name="salary" value={values.salary ?? ''} onChange={(e) => set('salary', e.target.value)} placeholder="₱30k–40k / mo" />
           </Field>
-          <Field label="Job post link" error={errors.url}>
-            <input type="url" name="url" value={values.url ?? ''} onChange={(e) => set('url', e.target.value)} placeholder="https://…" />
-          </Field>
+          <div className="sm:col-span-2">
+            <Field label="Job post link" error={errors.url}>
+              <input type="url" name="url" value={values.url ?? ''} onChange={(e) => set('url', e.target.value)} placeholder="https://…" />
+            </Field>
+          </div>
           <div className="sm:col-span-2">
             <Field label="Notes">
               <textarea name="notes" rows={3} value={values.notes ?? ''} onChange={(e) => set('notes', e.target.value)} placeholder="Interview prep, contacts, next steps…" />

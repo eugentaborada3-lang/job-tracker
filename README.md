@@ -9,6 +9,7 @@ I built this to manage my own job search as a junior developer. It's also a show
 ## Features
 - **Drag & drop** jobs between columns, with mouse, touch, or keyboard (Space to pick up, arrow keys to move)
 - **Add, edit, delete** applications, with form validation and undo
+- **Follow-up reminders**: set a follow-up date and the card shows whether it's upcoming, due today or overdue
 - **Search** company, role and notes, and **filter** by Remote / Hybrid / On-site
 - **Stats**: applications sent, in progress, response rate, offers
 - **Saved in your browser** (`localStorage`), so there's no account and no server. Your data stays on your device.

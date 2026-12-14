@@ -2,11 +2,11 @@ import { Briefcase, MessagesSquare, PartyPopper, TrendingUp } from 'lucide-react
 import type { ReactNode } from 'react';
 import type { Stats } from '../lib/jobs';
 
-export function StatsBar({ stats }: { stats: Stats }) {
+export function StatsBar({ stats, followUpsDue }: { stats: Stats; followUpsDue: number }) {
   return (
     <section aria-label="Job search summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Stat icon={<Briefcase size={18} />} tone="text-sky-600 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/10" label="Applications sent" value={stats.applied} hint={`${stats.total} tracked in total`} />
-      <Stat icon={<TrendingUp size={18} />} tone="text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10" label="In progress" value={stats.active} hint="Applied or interviewing" />
+      <Stat icon={<TrendingUp size={18} />} tone="text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10" label="In progress" value={stats.active} hint={followUpsDue ? `${followUpsDue} follow-up${followUpsDue === 1 ? '' : 's'} due` : 'No follow-ups due'} />
       <Stat icon={<MessagesSquare size={18} />} tone="text-violet-600 bg-violet-50 dark:text-violet-300 dark:bg-violet-500/10" label="Response rate" value={`${stats.responseRate}%`} hint={`${stats.interviews} reached interview`} />
       <Stat icon={<PartyPopper size={18} />} tone="text-emerald-600 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/10" label="Offers" value={stats.offers} hint={stats.offers ? 'Congratulations!' : 'Keep going'} />
     </section>

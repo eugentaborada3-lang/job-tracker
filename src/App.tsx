@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useJobs } from './hooks/useJobs';
 import { useTheme } from './hooks/useTheme';
-import { computeStats, filterJobs, parseImport, type Filters } from './lib/jobs';
+import { computeStats, countFollowUpsDue, filterJobs, parseImport, type Filters } from './lib/jobs';
 import { sampleJobs } from './lib/sampleData';
 import type { Job, JobInput } from './types';
 import { Board } from './components/Board';
@@ -24,6 +24,7 @@ export default function App() {
 
   const visible = useMemo(() => filterJobs(jobs, filters), [jobs, filters]);
   const stats = useMemo(() => computeStats(jobs), [jobs]);
+  const followUpsDue = useMemo(() => countFollowUpsDue(jobs), [jobs]);
   const isFiltered = filters.query.trim() !== '' || filters.workType !== 'all';
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-        <StatsBar stats={stats} />
+        <StatsBar stats={stats} followUpsDue={followUpsDue} />
         <Toolbar
           filters={filters}
           onFiltersChange={setFilters}
