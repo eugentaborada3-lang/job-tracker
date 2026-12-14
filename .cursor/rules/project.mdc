@@ -1,0 +1,12 @@
+---
+description: Project conventions for the Job Tracker app
+alwaysApply: true
+---
+
+Follow the rules in AGENTS.md at the repository root.
+
+Short version:
+- React 19 + TypeScript (strict) + Vite + Tailwind CSS v4.
+- Business logic goes in src/lib/ (pure functions, unit-tested); state changes go through jobsReducer.
+- Support dark mode and keyboard accessibility.
+- Run `npm test` and `npm run typecheck` before committing.
