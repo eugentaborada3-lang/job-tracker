@@ -38,8 +38,8 @@ export function JobCard({ job, onEdit, onDelete, overlay }: JobCardProps) {
           <GripVertical size={16} />
         </button>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-slate-900 dark:text-white">{job.company}</h3>
-          <p className="truncate text-sm text-slate-600 dark:text-slate-300">{job.role}</p>
+          <h3 className="break-words font-semibold leading-snug text-slate-900 dark:text-white">{job.company}</h3>
+          <p className="mt-0.5 break-words text-sm leading-snug text-slate-600 dark:text-slate-300">{job.role}</p>
         </div>
         {!overlay && (
           <div className="flex gap-0.5 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">

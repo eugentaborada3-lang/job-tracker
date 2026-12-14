@@ -39,7 +39,7 @@ export function Toolbar({ filters, onFiltersChange, onAdd, onExport, onImport }:
               role="radio"
               aria-checked={active}
               onClick={() => onFiltersChange({ ...filters, workType: o })}
-              className={`flex-1 rounded-lg px-3 py-1.5 font-medium transition ${
+              className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition ${
                 active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
